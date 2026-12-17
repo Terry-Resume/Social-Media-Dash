@@ -1,92 +1,33 @@
-# Kato.8 Studios — Social Media Dashboard
+# Social
 
-One place for a small game studio's social presence: per-platform follower metrics, a content scheduler, a support
-ticket queue, and an AI assistant that drafts posts and replies in the studio's voice.
+**Live: [terry-resume.github.io/Social-Media-Dash](https://terry-resume.github.io/Social-Media-Dash/)**
 
-> Part of the **Kato.8 internal-tools suite** (ten tools plus the [`central-command`](https://github.com/Terry-Resume/central-command)
-> hub), all built on [`@kato8/core`](https://github.com/Terry-Resume/kato8-core) for auth, model config and shared data.
-> The public build runs on a **fictional studio** in demo mode, with no keys, accounts or real handles.
+Plans and tracks social posts across platforms: content pipeline, calendar, comments and reach.
 
-## Try it (no accounts, no keys)
+Built with React and Vite. All people, games and numbers are fictional.
+
+## What it shares
+
+- Clips arrive from Video ready to post
+- Post numbers feed Analytics
+- Posts belong to the studio’s three games
+
+It does not connect to real accounts or publish anything. Post ideas come from a small rule-based helper in `src/strategist.js`.
+
+## How the apps share data
+
+This is one of twelve apps for Lantern Row Games, a fictional studio. They are all published under one address, so they share storage in the visitor’s browser. `studio/` answers `fetch('/api/…')` calls from that storage and tells every open tab when something changes. There is no server and no sign-in. Each visitor has their own copy of the data, and “Reset sample data” in the app menu restores the original.
+
+Every repository carries the same `studio/` folder, so a change to it needs copying to the other eleven.
+
+The other apps: [Projects](https://terry-resume.github.io/PM-Tool/), [Calendar](https://terry-resume.github.io/Calendar-Scheduler/), [Documents](https://terry-resume.github.io/Document-Repo/), [People](https://terry-resume.github.io/HR-Tool/), [Assistant](https://terry-resume.github.io/Executive-Assistant/), [Job search](https://terry-resume.github.io/Job-Agent/), [Video](https://terry-resume.github.io/Video-Editor/), [Finance](https://terry-resume.github.io/burnrate-finance/), [Analytics](https://terry-resume.github.io/prism-analytics/), [AI quality](https://terry-resume.github.io/PRD/), [Legal](https://terry-resume.github.io/Legal-Agent/).
+
+## Run it
 
 ```bash
 npm install
-KATO8_DEMO=1 VITE_KATO8_DEMO=1 npm run dev      # http://localhost:5173
+npm run dev
+npm run build
 ```
 
-`npm run dev` also serves the `/api` handlers locally (see `vite.config.js`), so nothing else needs to run.
-A banner at the bottom of the screen switches between `super_admin`, `team_lead`, `social_media_manager` and `member`;
-the API applies the same 401/403 rules as production. Demo metrics are labelled `source: "demo"` in every response.
-
-## Honest metrics
-
-The original endpoints filled in impressions, reach, clicks, engagement and growth with made-up numbers whenever the
-platform did not provide them, so the dashboard showed figures that did not exist. That is gone.
-
-- Each `/api/<platform>` route returns only what that platform's API actually reported.
-- Anything it did not report is `null`, listed in the response's `unavailable` array, and rendered as **—** in the UI.
-- Platforms that are not connected show clearly labelled sample data, never a quiet zero.
-
-| Platform | Live source | Reported today |
-| --- | --- | --- |
-| YouTube | Data API v3 `channels` | subscribers (unless the channel hides them), total views, videos |
-| X / Twitter | API v2 `users/by/username` | followers, following, posts |
-| Instagram | Graph API user node | followers, media count |
-| LinkedIn | Organization follower statistics | organic followers |
-| TikTok | Business API | followers (when the account exposes them) |
-| Bluesky | Public `getProfile` | followers, following, posts |
-
-Reach, impressions and engagement need separate insight endpoints and permissions on most platforms; they stay
-`null` until those are wired, which is deliberate.
-
-## Access control
-
-Every `/api` route verifies a Clerk session and the user's `publicMetadata.role` through `@kato8/core/server`, and
-**fails closed**: with Clerk unconfigured the API answers `503`, never "allowed".
-
-| Route | Method | Roles |
-| --- | --- | --- |
-| `/api/youtube`, `/twitter`, `/instagram`, `/linkedin`, `/tiktok`, `/bluesky` | GET | any signed-in staff role |
-| `/api/ai` | POST | any signed-in staff role |
-| `/api/health` | GET | public (reports checks only, no secrets) |
-
-The AI route never trusts a client-supplied `model`; the server chooses it from `@kato8/core` (and refuses retired ids),
-caps `max_tokens`, and requires a non-empty conversation. Upstream failures return a generic `502` and are logged
-server-side, so tokens and provider messages never reach the browser.
-
-## Configuration
-
-Copy `.env.example`. Everything except Clerk and the AI key is optional; an unset platform simply shows as not connected.
-
-| Variable | Purpose |
-| --- | --- |
-| `CLERK_SECRET_KEY`, `CLERK_PUBLISHABLE_KEY`, `VITE_CLERK_PUBLISHABLE_KEY` | Auth (required outside demo mode) |
-| `ANTHROPIC_API_KEY` | AI assistant (server side only) |
-| `YOUTUBE_API_KEY`, `YOUTUBE_CHANNEL_ID` | YouTube |
-| `TWITTER_BEARER_TOKEN`, `TWITTER_USERNAME` | X / Twitter |
-| `INSTAGRAM_USER_TOKEN`, `INSTAGRAM_USER_ID`, `INSTAGRAM_GRAPH_VERSION` | Instagram |
-| `LINKEDIN_ACCESS_TOKEN`, `LINKEDIN_ORG_ID` | LinkedIn |
-| `TIKTOK_ACCESS_TOKEN`, `TIKTOK_ADVERTISER_ID` | TikTok |
-| `BLUESKY_HANDLE` | Bluesky (no key needed) |
-
-`KATO8_DEMO` / `VITE_KATO8_DEMO` are ignored whenever `CLERK_SECRET_KEY` is set, so a stray flag cannot open a real deployment.
-
-## Scripts
-
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Vite dev server with the `/api` handlers mounted locally |
-| `npm test` | Node test runner: metric honesty, per-platform parsing, auth gate, AI route, no-retired-model scan |
-| `npm run lint` | ESLint (React + hooks) |
-| `npm run build` | Production build to `dist/` |
-
-CI runs lint, tests, build and `npm audit` on every push.
-
-## Deploy
-
-Import the repo into Vercel (framework: Vite). `vercel.json` routes everything except `/api/*` to the SPA. Set the
-variables above in the project settings; no secret is ever read by the browser bundle.
-
-## License
-
-MIT
+Run on its own, an app works with its own copy of the sample data. Pushing to `main` publishes the site through GitHub Actions.
