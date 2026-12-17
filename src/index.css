@@ -1,3 +1,10 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+body { font-family: var(--sr-body); }
+.page-title { font-family: var(--sr-display); font-weight: 700; font-size: 32px; line-height: 1.1; letter-spacing: -.015em; margin-bottom: 4px; }
+.text-2xl, .text-xl { font-family: var(--sr-display); letter-spacing: -.01em; }
+/* The original interface used very small type. */
+.text-xs { font-size: 13px; line-height: 1.4; }
+.text-\[10px\], .text-\[9px\] { font-size: 12px; }
