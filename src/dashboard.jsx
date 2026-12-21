@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { apiFetch, useCollection } from "../studio/react.jsx";
+import { SAMPLE_REACH } from "./reach.js";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -40,14 +41,8 @@ const useTeamNames = () => useCollection("people")[0].filter((p) => p.status !==
 // SEED DATA
 // ─────────────────────────────────────────────────────────────────────────────
 // Shown only when a platform is not connected. All values are fictional sample data and are labelled as such in the UI.
-const DUMMY = {
-  instagram: { followers:12480, growth:2.8,  impressions:184000, engagement:4.6, reach:96500,  clicks:2310 },
-  tiktok:    { followers:8730,  growth:6.4,  impressions:402000, engagement:8.9, reach:258000, clicks:5120 },
-  youtube:   { followers:5190,  growth:1.9,  impressions:91000,  engagement:5.7, reach:61000,  clicks:1480 },
-  twitter:   { followers:3340,  growth:-0.6, impressions:47500,  engagement:2.2, reach:29800,  clicks:760  },
-  bluesky:   { followers:1870,  growth:3.3,  impressions:12900,  engagement:6.1, reach:8800,   clicks:190  },
-  linkedin:  { followers:940,   growth:1.1,  impressions:15200,  engagement:3.8, reach:11700,  clicks:420  },
-};
+// The sample numbers live in reach.js so the idea helper ranks formats by the same figures.
+const DUMMY = SAMPLE_REACH;
 const WEEKLY = [
   { day:"Mon", instagram:5200, tiktok:9100,  youtube:2400, twitter:1300, bluesky:380, linkedin:420 },
   { day:"Tue", instagram:5800, tiktok:10400, youtube:2700, twitter:1500, bluesky:410, linkedin:510 },
